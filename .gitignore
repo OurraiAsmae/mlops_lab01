@@ -1,0 +1,4 @@
+﻿venv_mlops/
+__pycache__/
+*.pyc
+logs/*.log
