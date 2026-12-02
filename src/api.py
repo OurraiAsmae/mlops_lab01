@@ -23,6 +23,7 @@ d’inférence léger.
 
 import json
 import time
+import uuid
 from pathlib import Path
 from typing import Any, Optional
 
@@ -217,9 +218,9 @@ def health() -> dict[str, Any]:
     Retour
     ------
     dict
-        - status : "ok" ou "error"
-        - current_model : nom du modèle courant (si OK)
-        - detail : message d'erreur (si error)
+- status : "ok" ou "error"
+- current_model : nom du modèle courant (si OK)
+- detail : message d'erreur (si error)
     """
     try:
         model_name = get_current_model_name()
@@ -236,11 +237,11 @@ def predict(req: PredictRequest) -> dict[str, Any]:
 
 
     Reçoit les features d’un client, applique le modèle courant et retourne :
-    - la prédiction binaire (0 = reste, 1 = churn),
-    - la probabilité de churn,
-    - la latence d'inférence en millisecondes,
-    - le nom du modèle utilisé,
-    - l'identifiant de requête (s'il est fourni).
+- la prédiction binaire (0 = reste, 1 = churn),
+- la probabilité de churn,
+- la latence d'inférence en millisecondes,
+- le nom du modèle utilisé,
+- l'identifiant de requête (s'il est fourni).
 
 
     Paramètres
@@ -258,8 +259,8 @@ def predict(req: PredictRequest) -> dict[str, Any]:
     Exceptions
     ----------
     HTTPException
-        - 500 si le modèle ne peut pas être chargé,
-        - 400 si une erreur survient lors de la prédiction.
+- 500 si le modèle ne peut pas être chargé,
+- 400 si une erreur survient lors de la prédiction.
     """
     try:
         model_name, model = load_model_if_needed()
@@ -292,8 +293,13 @@ def predict(req: PredictRequest) -> dict[str, Any]:
     latency_ms = (time.perf_counter() - start) * 1000.0
 
 
+    request_id = req.request_id.strip() if req.request_id else ""
+    if not request_id:
+        request_id = str(uuid.uuid4())
+
+
     out: dict[str, Any] = {
-        "request_id": req.request_id,
+        "request_id": request_id,
         "model_version": model_name,
         "prediction": pred,
         "probability": round(proba, 6),
