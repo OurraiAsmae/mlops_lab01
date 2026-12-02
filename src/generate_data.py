@@ -20,7 +20,7 @@ Il est pensé comme point de départ pour un lab MLOps :
 - logique métier simple mais réaliste ;
 - génération déterministe grâce à une graine pseudo-aléatoire.
 """
-
+#### test
 
 # ---------------------------------------------------------------------------
 # Constantes de chemin
