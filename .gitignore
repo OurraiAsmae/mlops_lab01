@@ -1,4 +1,4 @@
-﻿venv_mlops/
+venv_mlops/
 .venv/
 __pycache__/
 *.pyc
@@ -8,3 +8,5 @@ logs/
 models/*.joblib
 registry/*.json
 registry/*.txt
+*.tar
+k8s/secret.yaml

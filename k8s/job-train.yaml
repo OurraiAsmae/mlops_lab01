@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: churn-train
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      volumes:
+        - name: churn-volume
+          persistentVolumeClaim:
+            claimName: churn-storage
+      containers:
+        - name: train
+          image: churn-api:v1
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args:
+            - "mkdir -p data/splits reports models registry && python src/generate_data.py && python src/prepare_data.py && python src/train.py && python src/evaluate.py && python src/register.py --gate-f1 0.70"
+          volumeMounts:
+            - name: churn-volume
+              mountPath: /app/models
+              subPath: models
+            - name: churn-volume
+              mountPath: /app/registry
+              subPath: registry
